@@ -1,0 +1,32 @@
+# Автосборка: после каждого коммита в main и в каждом запросе на слияние
+# собираем APK той же командой, что в README, — чтобы сразу видеть,
+# что проект собирается с чистого листа.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v7
+
+      # как в README: JDK 17
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Сборка
+        run: ./gradlew assembleRelease
